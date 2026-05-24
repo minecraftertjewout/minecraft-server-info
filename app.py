@@ -215,7 +215,7 @@ def download_avatar_files(heads: list[tuple[str, str]], dest: Path, size: int = 
 
 def show_raw_json(result: dict | None) -> None:
     if not result:
-        messagebox.showinfo("Raw JSON", "Geen data beschikbaar")
+        messagebox.showinfo("Raw JSON", "No data available")
         return
 
     window = tk.Toplevel()
@@ -230,9 +230,9 @@ def show_raw_json(result: dict | None) -> None:
     def copy_json() -> None:
         window.clipboard_clear()
         window.clipboard_append(json.dumps(result, ensure_ascii=False))
-        notify("JSON gekopieerd", "De JSON is naar het klembord gekopieerd.")
+        notify("JSON copied", "JSON copied to clipboard.")
 
-    tk.Button(window, text="Kopieer JSON", command=copy_json).pack(pady=(0, 8))
+    tk.Button(window, text="Copy JSON", command=copy_json).pack(pady=(0, 8))
 
 
 class MinecraftStatusApp:
@@ -264,7 +264,7 @@ class MinecraftStatusApp:
         frame.grid_rowconfigure(3, weight=1)
         frame.grid_rowconfigure(5, weight=1)
 
-        tk.Label(frame, text="Serveradres:").grid(row=0, column=0, sticky="w")
+        tk.Label(frame, text="Server address:").grid(row=0, column=0, sticky="w")
         self.address_var = tk.StringVar()
         self.address_entry = tk.Entry(frame, textvariable=self.address_var)
         self.address_entry.grid(row=0, column=1, sticky="we", padx=(8, 0))
@@ -281,7 +281,7 @@ class MinecraftStatusApp:
         self.auto_button = tk.Button(frame, text="Start", width=12, command=self.toggle_auto_refresh)
         self.auto_button.grid(row=1, column=2, sticky="e", pady=(8, 0))
 
-        tk.Button(frame, text="Ophalen", width=12, command=self.query_server).grid(row=0, column=3, padx=(10, 0))
+        tk.Button(frame, text="Fetch", width=12, command=self.query_server).grid(row=0, column=3, padx=(10, 0))
 
         actions = tk.Frame(frame)
         actions.grid(row=1, column=3, rowspan=2, padx=(10, 0), sticky="nsew")
@@ -323,7 +323,7 @@ class MinecraftStatusApp:
         self.heads_container.bind("<Configure>", self.update_head_scroll)
         self.heads_canvas.bind("<Configure>", self.on_heads_canvas_configure)
 
-        self.status_bar = tk.Label(frame, text="Klaar", anchor="w")
+        self.status_bar = tk.Label(frame, text="Ready", anchor="w")
         self.status_bar.grid(row=6, column=0, columnspan=4, sticky="we", pady=(8, 0))
 
     def update_head_scroll(self, event: tk.Event) -> None:
@@ -342,10 +342,10 @@ class MinecraftStatusApp:
     def query_server(self, interval_ms: int = 0) -> None:
         address = self.address_var.get().strip()
         if not address:
-            messagebox.showwarning("Waarschuwing", "Voer eerst een serveradres in.")
+            messagebox.showwarning("Warning", "Please enter a server address first.")
             return
 
-        self.set_status("Ophalen serverinformatie...")
+        self.set_status("Fetching server information...")
         thread = threading.Thread(target=self.fetch_and_render, args=(address, interval_ms), daemon=True)
         thread.start()
 
@@ -404,7 +404,7 @@ class MinecraftStatusApp:
         self.last_status = current_status
 
         self.add_history(address, result)
-        self.set_status("Serverinformatie bijgewerkt.")
+        self.set_status("Server information updated.")
 
     def format_server_text(self, result: dict) -> str:
         if not result:
@@ -420,9 +420,9 @@ class MinecraftStatusApp:
             player_list = [player.get("name", "?") for player in player_list]
 
         lines = [
-            "=== Serverinfo ===",
+            "=== Server info ===",
             f"Status: {'Online' if result.get('online') else 'Offline'}",
-            f"Adres: {result.get('ip', result.get('hostname', 'Onbekend'))}:{result.get('port', 'Onbekend')}",
+            f"Address: {result.get('ip', result.get('hostname', 'Unknown'))}:{result.get('port', 'Unknown')}",
         ]
         if online is not None and max_players is not None:
             text = f"{online}/{max_players}"
@@ -432,8 +432,8 @@ class MinecraftStatusApp:
         elif player_list:
             lines.append(f"Players: {', '.join(player_list)}")
 
-        lines.append(f"Version: {result.get('protocol', {}).get('name') or result.get('version', 'Onbekend')}")
-        lines.append(f"Software: {result.get('software', 'Onbekend')}")
+        lines.append(f"Version: {result.get('protocol', {}).get('name') or result.get('version', 'Unknown')}")
+        lines.append(f"Software: {result.get('software', 'Unknown')}")
 
         motd = result.get("motd")
         if isinstance(motd, dict):
@@ -482,7 +482,7 @@ class MinecraftStatusApp:
 
             placeholder = tk.Label(
                 card,
-                text="Laden...",
+                text="Loading...",
                 bg="#e8e8e8",
                 relief="ridge",
                 bd=1,
@@ -515,31 +515,30 @@ class MinecraftStatusApp:
     def toggle_favorite(self) -> None:
         server = self.address_var.get().strip()
         if not server:
-            messagebox.showwarning("Favoriet", "Voer eerst een serveradres in.")
+            messagebox.showwarning("Favorite", "Please enter a server address first.")
             return
         favorites = self.history_data.get("favorites", [])
         if server in favorites:
             favorites.remove(server)
-            notify("Favoriet", f"{server} verwijderd uit favorieten.")
+            notify("Favorite", f"{server} removed from favorites.")
         else:
             favorites.insert(0, server)
-            notify("Favoriet", f"{server} toegevoegd aan favorieten.")
+            notify("Favorite", f"{server} added to favorites.")
         self.history_data["favorites"] = favorites[:200]
         save_history(self.history_data)
 
     def open_history_window(self) -> None:
         window = tk.Toplevel(self.root)
-        window.title("Geschiedenis / Favorieten")
+        window.title("History / Favorites")
         window.geometry("420x420")
 
         container = tk.Frame(window, padx=8, pady=8)
         container.pack(fill="both", expand=True)
 
-        tk.Label(container, text="Favorieten:", font=(None, 10, "bold")).pack(anchor="w")
+        tk.Label(container, text="Favorites:", font=(None, 10, "bold")).pack(anchor="w")
         for server in self.history_data.get("favorites", []):
             tk.Button(container, text=server, anchor="w", command=lambda s=server: self.select_history(s, window)).pack(fill="x", pady=1)
-
-        tk.Label(container, text="Geschiedenis:", font=(None, 10, "bold")).pack(anchor="w", pady=(8, 0))
+        tk.Label(container, text="History:", font=(None, 10, "bold")).pack(anchor="w", pady=(8, 0))
         for entry in self.history_data.get("history", []):
             server = entry.get("server")
             status_text = "online" if entry.get("online") else "offline"
@@ -555,19 +554,19 @@ class MinecraftStatusApp:
 
     def export_csv(self) -> None:
         if not self.last_result:
-            messagebox.showwarning("Export", "Geen data om te exporteren")
+            messagebox.showwarning("Export", "No data to export")
             return
         path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV files", "*.csv")])
         if not path:
             return
         if export_players_csv(self.last_result, Path(path)):
-            notify("Export", f"CSV opgeslagen als {path}")
+            notify("Export", f"CSV saved as {path}")
         else:
-            messagebox.showerror("Export error", "Kon CSV niet opslaan")
+            messagebox.showerror("Export error", "Could not save CSV")
 
     def download_avatars(self) -> None:
         if not self.last_heads:
-            messagebox.showwarning("Download", "Geen spelers beschikbaar")
+            messagebox.showwarning("Download", "No players available")
             return
         dest = AVATAR_DIR / self.address_var.get().replace(":", "_")
         size = max(32, min(256, int(self.head_size_var.get())))
@@ -575,7 +574,7 @@ class MinecraftStatusApp:
 
     def download_avatars_thread(self, heads: list[tuple[str, str]], dest: Path, size: int) -> None:
         count = download_avatar_files(heads, dest, size)
-        notify("Download voltooid", f"{count} avatars opgeslagen in {dest}")
+        notify("Download complete", f"{count} avatars saved in {dest}")
 
     def toggle_auto_refresh(self) -> None:
         if not self.auto_running:
